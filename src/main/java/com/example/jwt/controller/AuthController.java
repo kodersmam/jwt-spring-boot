@@ -1,7 +1,9 @@
 package com.example.jwt.controller;
 
+import com.example.jwt.dto.AuthRequest;
 import com.example.jwt.service.JwtService;
 import com.example.jwt.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,19 +29,16 @@ public class AuthController {
 
     @Operation(summary = "Register new user")
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody Map<String, String> request) {
-        String username = request.get("username");
-        String password = request.get("password");
-
-        userService.registerUser(username, password);
+    public ResponseEntity<?> register(@Valid @RequestBody AuthRequest request) {
+        userService.registerUser(request.getUsername(), request.getPassword());
         return ResponseEntity.ok(Map.of("message", "User registered successfully"));
     }
 
     @Operation(summary = "Login user and get JWT token")
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
-        String username = request.get("username");
-        String password = request.get("password");
+    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request) {
+        String username = request.getUsername();
+        String password = request.getPassword();
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
